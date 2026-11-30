@@ -1543,7 +1543,7 @@
 }
 
 .cliente-foto-dialog {
-  width: min(28rem, calc(100vw - 2rem));
+  width: min(42rem, calc(100vw - 2rem));
   max-height: calc(100vh - 1rem);
   max-height: calc(100dvh - 1rem);
   padding: 0;
@@ -1556,6 +1556,48 @@
 
 .cliente-foto-dialog::backdrop {
   background: rgba(0, 0, 0, 0.72);
+}
+
+.cliente-foto-viewer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.cliente-foto-viewer h2 {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--rose);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.cliente-foto-preview {
+  display: block;
+  width: min(60vw, 22rem);
+  max-height: calc(100dvh - 8rem);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 2px solid #fff;
+  border-radius: 0.75rem;
+  background: #111;
+  object-fit: contain;
+}
+
+.cliente-foto-view-actions {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 7rem;
+}
+
+.cliente-foto-view-actions .site-dialog-button {
+  width: 100%;
+}
+
+.cliente-foto-dialog [hidden] {
+  display: none !important;
 }
 
 .cliente-foto-editor {
@@ -1677,6 +1719,19 @@
 
   .cliente-foto-crop-control {
     width: min(72vw, 18rem, max(7rem, 24vh));
+  }
+
+  .cliente-foto-viewer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cliente-foto-view-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .cliente-foto-preview {
+    width: min(72vw, 18rem);
   }
 }
 
@@ -9049,8 +9104,8 @@ button:active:not(:disabled) {
 }
 
 #planejamentoPage .planning-contact-table th:nth-child(1) { width: 10%; }
-#planejamentoPage .planning-contact-table th:nth-child(2) { width: 20%; }
-#planejamentoPage .planning-contact-table th:nth-child(3) { width: 34%; }
+#planejamentoPage .planning-contact-table th:nth-child(2) { width: 28%; }
+#planejamentoPage .planning-contact-table th:nth-child(3) { width: 26%; }
 #planejamentoPage .planning-contact-table th:nth-child(4) { width: 18%; }
 #planejamentoPage .planning-contact-table th:nth-child(5) { width: 18%; }
 
@@ -9169,29 +9224,26 @@ button:active:not(:disabled) {
 #planejamentoPage .planning-contact-person {
   display: block;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 #planejamentoPage .planning-contact-identity {
-  display: grid;
+  display: flex;
+  align-items: center;
   min-width: 0;
-  gap: 0.12rem;
+  gap: 0.45rem;
   text-align: left;
 }
 
 #planejamentoPage .planning-contact-table td .planning-contact-phone {
   display: block;
   min-width: 0;
-  overflow: hidden;
   margin: 0;
   color: #aaa3a0;
   font-size: 0.62rem;
   font-weight: 400;
-  text-overflow: ellipsis;
   text-align: left;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 #planejamentoPage .planning-contact-row {
@@ -9714,11 +9766,11 @@ button:active:not(:disabled) {
 
 @media (min-width: 641px) and (max-width: 1280px) {
   #planejamentoPage .planning-contact-table th:nth-child(2) {
-    width: 18%;
+    width: 28%;
   }
 
   #planejamentoPage .planning-contact-table th:nth-child(3) {
-    width: 29%;
+    width: 19%;
   }
 
   #planejamentoPage .planning-contact-table th:nth-child(4) {
@@ -9727,12 +9779,6 @@ button:active:not(:disabled) {
 
   #planejamentoPage .planning-contact-table th:nth-child(5) {
     width: 16%;
-  }
-
-  #planejamentoPage .planning-contact-identity {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
   }
 
   #planejamentoPage .planning-contact-table td:nth-child(4) small {
@@ -10485,9 +10531,19 @@ button:active:not(:disabled) {
   </div>
 
   <input id="clienteFotoInput" class="hidden" type="file" accept="image/jpeg,image/png,image/webp">
-  <dialog id="clienteFotoDialog" class="cliente-foto-dialog" aria-labelledby="clienteFotoTitle">
-    <div class="cliente-foto-editor">
-      <h2 id="clienteFotoTitle">Ajustar foto da cliente</h2>
+  <dialog id="clienteFotoDialog" class="cliente-foto-dialog" aria-labelledby="clienteFotoViewerTitle">
+    <div id="clienteFotoViewer" class="cliente-foto-viewer">
+      <h2 id="clienteFotoViewerTitle">Foto da cliente</h2>
+      <img id="clienteFotoPreview" class="cliente-foto-preview" alt="Foto da cliente">
+      <div class="cliente-foto-view-actions">
+        <button id="clienteFotoEdit" class="site-dialog-button site-dialog-button-confirm" type="button">
+          <i class="fas fa-edit mr-1"></i>Editar
+        </button>
+        <button id="clienteFotoViewClose" class="site-dialog-button site-dialog-button-cancel" type="button">Fechar</button>
+      </div>
+    </div>
+    <div id="clienteFotoEditor" class="cliente-foto-editor" hidden>
+      <h2 id="clienteFotoEditorTitle">Ajustar foto da cliente</h2>
       <p>Arraste para alinhar; use a bolinha para girar e o controle para ajustar o zoom.</p>
       <div id="clienteFotoCropControl" class="cliente-foto-crop-control">
         <div id="clienteFotoCropStage" class="cliente-foto-crop-stage" aria-label="Área circular de recorte da foto">
@@ -13779,6 +13835,11 @@ function fazAniversarioNesteMes(dataNascimento) {
 const BUCKET_FOTOS_CLIENTES = "studio-client-photos";
 const entradaFotoCliente = document.getElementById("clienteFotoInput");
 const dialogoFotoCliente = document.getElementById("clienteFotoDialog");
+const visualizadorFotoCliente = document.getElementById("clienteFotoViewer");
+const editorFotoCliente = document.getElementById("clienteFotoEditor");
+const imagemVisualizacaoFotoCliente = document.getElementById("clienteFotoPreview");
+const botaoEditarFotoCliente = document.getElementById("clienteFotoEdit");
+const botaoFecharVisualizacaoFotoCliente = document.getElementById("clienteFotoViewClose");
 const controleRotacaoFotoCliente = document.getElementById("clienteFotoCropControl");
 const areaRecorteFotoCliente = document.getElementById("clienteFotoCropStage");
 const imagemRecorteFotoCliente = document.getElementById("clienteFotoCropImage");
@@ -13828,6 +13889,24 @@ function selecionarFotoCliente(botao) {
   botaoFotoClienteAtual = botao;
   entradaFotoCliente.value = "";
   entradaFotoCliente.click();
+}
+
+function abrirFotoCliente(botao) {
+  botaoFotoClienteAtual = botao;
+  const caminho = botao.dataset.photoPath || "";
+  if (!caminho) {
+    selecionarFotoCliente(botao);
+    return;
+  }
+
+  const url = urlFotoClientePublica(caminho);
+  imagemVisualizacaoFotoCliente.src = url;
+  imagemVisualizacaoFotoCliente.alt = `Foto de ${botao.dataset.clientName || "cliente"}`;
+  visualizadorFotoCliente.hidden = false;
+  editorFotoCliente.hidden = true;
+  visualizadorFotoCliente.querySelector("h2").textContent =
+    `Foto de ${botao.dataset.clientName || "cliente"}`;
+  if (!dialogoFotoCliente.open) dialogoFotoCliente.showModal();
 }
 
 function obterGeometriaRotacaoFotoCliente() {
@@ -13906,6 +13985,9 @@ function limparEditorFotoCliente() {
   botaoFotoClienteAtual = null;
   imagemRecorteFotoCliente.removeAttribute("src");
   imagemRecorteFotoCliente.removeAttribute("style");
+  imagemVisualizacaoFotoCliente.removeAttribute("src");
+  visualizadorFotoCliente.hidden = false;
+  editorFotoCliente.hidden = true;
   entradaFotoCliente.value = "";
   statusFotoCliente.textContent = "";
   zoomFotoCliente.value = "1";
@@ -13933,7 +14015,9 @@ entradaFotoCliente.addEventListener("change", () => {
     estadoRecorteFotoCliente = { zoom: 1, rotacao: 0, offsetX: 0, offsetY: 0, arraste: null };
     zoomFotoCliente.value = "1";
     statusFotoCliente.textContent = "";
-    document.getElementById("clienteFotoTitle").textContent =
+    visualizadorFotoCliente.hidden = true;
+    editorFotoCliente.hidden = false;
+    document.getElementById("clienteFotoEditorTitle").textContent =
       `Ajustar foto de ${botaoFotoClienteAtual?.dataset.clientName || "cliente"}`;
     if (!dialogoFotoCliente.open) dialogoFotoCliente.showModal();
     requestAnimationFrame(atualizarRecorteFotoCliente);
@@ -14131,6 +14215,15 @@ dialogoFotoCliente.addEventListener("click", event => {
   if (event.target === dialogoFotoCliente) dialogoFotoCliente.close();
 });
 
+botaoEditarFotoCliente.addEventListener("click", () => {
+  if (!botaoFotoClienteAtual) return;
+  selecionarFotoCliente(botaoFotoClienteAtual);
+});
+
+botaoFecharVisualizacaoFotoCliente.addEventListener("click", () => {
+  if (dialogoFotoCliente.open) dialogoFotoCliente.close();
+});
+
 // 🔹 Função auxiliar para criar o card de um cliente
 function formatarNomeExibicaoCliente(nome) {
   const partes = String(nome || "").trim().split(/\s+/).filter(Boolean);
@@ -14211,7 +14304,7 @@ function criarCardCliente(cli) {
   avatarButton.addEventListener("click", event => {
     event.preventDefault();
     event.stopPropagation();
-    void selecionarFotoCliente(avatarButton);
+    abrirFotoCliente(avatarButton);
   });
   statusButton.textContent = isAtivo ? "Ativo" : "Inativo";
   statusButton.dataset.status = isAtivo ? "ativo" : "inativo";
@@ -20296,7 +20389,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const contactValue = String(contact.phone || "");
       const contactDigits = contactValue.replace(/\D/g, "");
       const hasWhatsAppPhone = !/[a-z@]/i.test(contactValue) && contactDigits.length >= 10 && contactDigits.length <= 15;
-      const serviceLabel = String(contact.service || "—").replaceAll("Extensão", "Ext.");
+      const serviceLabel = String(contact.service || "—")
+        .split("·")
+        .map(part => part.trim())
+        .filter(part => !/^Aplicação$/i.test(part))
+        .join(" · ")
+        .replaceAll("Extensão", "Ext.") || "—";
       const statusKey = String(contact.status || "Novo contato").trim().toLowerCase();
       const classification = contactListClassifications[statusKey] || contact.classification || "";
       const isCompleted = ["agendado", "concluído", "concluído com sucesso"].includes(statusKey);
