@@ -1502,6 +1502,106 @@
   padding: 0.8rem 1rem 1rem;
 }
 
+.cliente-fidelidade {
+  grid-column: 1 / -1;
+  min-width: 0;
+  border: 1px solid rgba(244, 191, 174, 0.22);
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, rgba(244, 191, 174, 0.08), rgba(255, 255, 255, 0.02));
+  padding: 0.85rem;
+}
+
+.cliente-fidelidade-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.cliente-fidelidade-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  color: var(--rose);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.cliente-fidelidade-complete-icon {
+  color: #f4bf72;
+  font-size: 0.8rem;
+}
+
+.cliente-fidelidade-complete-icon[hidden] {
+  display: none;
+}
+
+.cliente-fidelidade-count {
+  color: #bdbdbd;
+  font-size: 0.64rem;
+}
+
+.cliente-fidelidade-cycles {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.cliente-fidelidade-cycle {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.65rem 0.5rem;
+}
+
+.cliente-fidelidade-slot {
+  display: grid;
+  justify-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.cliente-fidelidade-stamp {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border: 1px solid rgba(244, 191, 174, 0.7);
+  border-radius: 50%;
+  color: var(--rose);
+}
+
+.cliente-fidelidade-slot.is-visited .cliente-fidelidade-stamp {
+  background: rgba(244, 191, 174, 0.15);
+}
+
+.cliente-fidelidade-slot.is-heart .cliente-fidelidade-stamp {
+  position: relative;
+  font-size: 1.75rem;
+}
+
+.cliente-fidelidade-slot.is-heart .cliente-fidelidade-stamp > i {
+  display: block;
+  line-height: 1;
+  transform: translateY(2px);
+}
+
+.cliente-fidelidade-heart-date {
+  position: absolute;
+  top: 52%;
+  left: 50%;
+  z-index: 1;
+  color: #3c3c3c;
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
 .cliente-avatar {
   position: relative;
   display: grid;
@@ -2595,6 +2695,19 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.7rem;
     padding: 0.7rem 0.8rem 0.8rem;
+  }
+
+  .cliente-fidelidade {
+    padding: 0.7rem;
+  }
+
+  .cliente-fidelidade-cycle {
+    gap: 0.55rem 0.25rem;
+  }
+
+  .cliente-fidelidade-stamp {
+    width: 2.35rem;
+    height: 2.35rem;
   }
 
   .cliente-avatar {
@@ -6069,6 +6182,39 @@ button:active:not(:disabled) {
   font-weight: 600;
 }
 
+#formFinanceiro2 .financeiro-percentual-control[hidden] {
+  display: none;
+}
+
+#formFinanceiro2 #financeiroValorGroup[hidden] {
+  display: none;
+}
+
+#formFinanceiro2 #financeiroPercentualControl {
+  grid-column: 1 / -1;
+}
+
+#formFinanceiro2 .financeiro-percentual-control label {
+  display: block;
+  margin: 0.55rem 0 0.3rem;
+  color: #d7d1d1;
+  font-size: 0.68rem;
+}
+
+#formFinanceiro2 #financeiroPercentualStatus {
+  min-height: 1rem;
+  margin: 0.4rem 0 0;
+  color: #bdbdbd;
+  font-size: 0.65rem;
+  line-height: 1.4;
+}
+
+#formFinanceiro2 #financeiroValor[readonly] {
+  border-color: #777;
+  background: #252525;
+  color: #d7d1d1 !important;
+}
+
 #boxFinanceiro2 input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
 #boxFinanceiro2 select,
 #boxFinanceiro2 textarea {
@@ -6619,6 +6765,16 @@ button:active:not(:disabled) {
 #modalAnamneseContent .app-form-heading,
 #boxFinanceiro2Content .app-form-heading {
   margin-bottom: 1.1rem;
+}
+
+#boxFinanceiro2Content .app-form-heading {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 0.75rem;
+}
+
+#boxFinanceiro2Content .app-form-heading > div {
+  min-width: 0;
 }
 
 #formAgendamento > .agendamento-form-row {
@@ -11440,9 +11596,14 @@ button:active:not(:disabled) {
             <label class="block mb-1 font-semibold" for="financeiroDescricao">Descrição</label>
             <input type="text" id="financeiroDescricao" name="Descricao" class="w-full p-2 rounded bg-[#1e1e1e] border border-rose-300 text-rose-300" required>
           </div>
-          <div>
+          <div id="financeiroValorGroup">
             <label class="block mb-1 font-semibold" for="financeiroValor">Valor</label>
             <input type="number" id="financeiroValor" name="Valor" min="0" step="0.01" inputmode="decimal" class="w-full p-2 rounded bg-[#1e1e1e] border border-rose-300 text-rose-300" required>
+          </div>
+          <div id="financeiroPercentualControl" class="financeiro-percentual-control" hidden>
+            <label for="financeiroPercentual">Percentual (%)</label>
+            <input type="number" id="financeiroPercentual" min="0" max="100" step="0.01" inputmode="decimal" disabled>
+            <p id="financeiroPercentualStatus" role="status" aria-live="polite"></p>
           </div>
           <div>
 <label class="block mb-1 font-semibold" for="financeiroMesRef">Mês de Referência</label>
@@ -11962,6 +12123,7 @@ const financeiroData = {
   'Despesas': {
     'Despesas Fixas': ['Aluguel', 'Água', 'Internet e Telefone', 'Outros'],
     'Despesas Variáveis': ['Combustível'],
+    'Doações': ['Dízimo %', 'Dízimo $'],
     'Marketing e Divulgação': ['Anúncios Pagos', 'Impressões de Cartões, Panfletos e Brindes', 'Outros'],
     'Infraestrutura e Equipamentos': ['Móveis', 'Acessórios', 'Ferramentas'],
     'Despesas Administrativas': ['Taxas Bancárias e Outras'],
@@ -11977,6 +12139,12 @@ const financeiroData = {
 const financeiroTipo = document.getElementById('financeiroTipo');
 const financeiroFamilia = document.getElementById('financeiroFamilia');
 const financeiroNome = document.getElementById('financeiroNome');
+const financeiroMesRef = document.getElementById("financeiroMesRef");
+const financeiroValor = document.getElementById("financeiroValor");
+const financeiroValorGroup = document.getElementById("financeiroValorGroup");
+const financeiroPercentualControl = document.getElementById("financeiroPercentualControl");
+const financeiroPercentualInput = document.getElementById("financeiroPercentual");
+const financeiroPercentualStatus = document.getElementById("financeiroPercentualStatus");
 const btnAdicionarOcorrencia = document.getElementById("btnAdicionarOcorrencia");
 const boxFinanceiro2 = document.getElementById("boxFinanceiro2");
 const btnLoadRelatorio = document.getElementById("btnLoadRelatorio");
@@ -12125,13 +12293,141 @@ function limparMensagemAtençãoFinanceiro() {
 
   // Set MesRef to current month when opening the form
   const setMesRefToCurrent = () => {
-    const currentMonth = new Date().toISOString().slice(0, 7);
-    document.getElementById("financeiroMesRef").value = currentMonth;
+    const hoje = new Date();
+    const currentMonth = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, "0")}`;
+    financeiroMesRef.value = currentMonth;
+    if (!financeiroPercentualControl.hidden) {
+      void atualizarPreviewPercentualFinanceiro(true);
+    }
   };
+
+  const lucroMesFinanceiroCache = new Map();
+  const moedaFinanceiro = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+
+  function calcularLucroMesFinanceiro(registros, mesReferencia) {
+    let ganhos = 0;
+    let despesas = 0;
+    registros.forEach(registro => {
+      const mesRegistro = String(registro.MesRef || registro.DtRegistro || "").slice(0, 7);
+      if (mesRegistro !== mesReferencia) return;
+      const valor = parseValorBR(registro.Valor);
+      if (registro.Tipo === "Ganhos") ganhos += valor;
+      else if (registro.Tipo === "Despesas") despesas += valor;
+    });
+    return Number((ganhos - despesas).toFixed(2));
+  }
+
+  function calcularValorDespesaPercentual(lucro, percentual) {
+    return Number((lucro * percentual / 100).toFixed(2));
+  }
+
+  async function carregarLucroMesFinanceiro(mesReferencia, atualizar = false) {
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mesReferencia)) {
+      throw new Error("Selecione um mês de referência válido.");
+    }
+    if (!atualizar && lucroMesFinanceiroCache.has(mesReferencia)) {
+      return lucroMesFinanceiroCache.get(mesReferencia);
+    }
+
+    const resposta = await fetch(SUPABASE_FINANCEIRO_URL);
+    if (!resposta.ok) {
+      throw new Error(`Não foi possível consultar o Financeiro (HTTP ${resposta.status}).`);
+    }
+    const registros = await resposta.json();
+    if (!Array.isArray(registros)) {
+      throw new Error("A consulta do Financeiro retornou dados inválidos.");
+    }
+
+    const lucro = calcularLucroMesFinanceiro(registros, mesReferencia);
+    lucroMesFinanceiroCache.set(mesReferencia, lucro);
+    return lucro;
+  }
+
+  let atualizacaoPreviewPercentual = 0;
+
+  async function atualizarPreviewPercentualFinanceiro(atualizar = false) {
+    const requisicao = ++atualizacaoPreviewPercentual;
+    const mesReferencia = financeiroMesRef.value;
+    const percentualTexto = financeiroPercentualInput.value;
+    financeiroPercentualStatus.textContent = "Calculando o lucro do mês de referência...";
+
+    try {
+      const lucro = await carregarLucroMesFinanceiro(mesReferencia, atualizar);
+      if (requisicao !== atualizacaoPreviewPercentual ||
+        financeiroPercentualControl.hidden ||
+        mesReferencia !== financeiroMesRef.value) return;
+
+      if (lucro <= 0) {
+        financeiroValor.value = "";
+        financeiroPercentualStatus.textContent = "Não há lucro positivo nesse mês para calcular a despesa.";
+        return;
+      }
+
+      if (!percentualTexto) {
+        financeiroValor.value = "";
+        financeiroPercentualStatus.textContent = `Lucro líquido do mês: ${moedaFinanceiro.format(lucro)}. Informe a porcentagem.`;
+        return;
+      }
+
+      const percentual = Number(percentualTexto);
+      if (!Number.isFinite(percentual) || percentual < 0 || percentual > 100) {
+        financeiroValor.value = "";
+        financeiroPercentualStatus.textContent = "Informe uma porcentagem entre 0 e 100.";
+        return;
+      }
+
+      const valorCalculado = calcularValorDespesaPercentual(lucro, percentual);
+      financeiroValor.value = valorCalculado.toFixed(2);
+      financeiroPercentualStatus.textContent =
+        `${percentual.toLocaleString("pt-BR")}% aplicado ao lucro líquido de ${moedaFinanceiro.format(lucro)}.`;
+    } catch (error) {
+      if (requisicao !== atualizacaoPreviewPercentual) return;
+      financeiroValor.value = "";
+      financeiroPercentualStatus.textContent = `Não foi possível calcular: ${error instanceof Error ? error.message : String(error)}`;
+      console.error("Erro ao calcular despesa percentual:", error);
+    }
+  }
+
+  function definirModoPercentualFinanceiro() {
+    const modoAtual = !financeiroPercentualControl.hidden;
+    const modoNovo = financeiroTipo.value === "Despesas" &&
+      financeiroFamilia.value === "Doações" &&
+      financeiroNome.value === "Dízimo %";
+
+    if (modoAtual !== modoNovo) {
+      financeiroValor.value = "";
+      if (!modoNovo) financeiroPercentualInput.value = "";
+    }
+
+    financeiroPercentualControl.hidden = !modoNovo;
+    financeiroPercentualInput.disabled = !modoNovo;
+    financeiroPercentualInput.required = modoNovo;
+    financeiroValorGroup.hidden = modoNovo;
+    financeiroValor.readOnly = modoNovo;
+
+    if (modoNovo) {
+      void atualizarPreviewPercentualFinanceiro(true);
+    } else {
+      atualizacaoPreviewPercentual++;
+      financeiroPercentualStatus.textContent = "";
+    }
+  }
+
+  financeiroPercentualInput.addEventListener("input", () => {
+    if (!financeiroPercentualControl.hidden) {
+      void atualizarPreviewPercentualFinanceiro();
+    }
+  });
+  financeiroMesRef.addEventListener("change", () => {
+    if (!financeiroPercentualControl.hidden) {
+      void atualizarPreviewPercentualFinanceiro(true);
+    }
+  });
 
   // New event listeners for cascading selects in financeiro2 form
   financeiroTipo.addEventListener("change", () => {
     const tipo = financeiroTipo.value;
+    definirModoPercentualFinanceiro();
     // Clear and disable familia and nome selects initially
     financeiroFamilia.innerHTML = '<option value="" disabled selected>Selecione a Família</option>';
     financeiroNome.innerHTML = '<option value="" disabled selected>Selecione o Nome</option>';
@@ -12167,35 +12463,61 @@ financeiroFamilia.addEventListener("change", () => {
     });
     financeiroNome.disabled = false;
   }
+  definirModoPercentualFinanceiro();
 });
+financeiroNome.addEventListener("change", definirModoPercentualFinanceiro);
 
 // New submit event listener to prevent redirect on form submit and submit asynchronously
 const formFinanceiro2 = document.getElementById("formFinanceiro2");
-formFinanceiro2.addEventListener("submit", function(event) {
+formFinanceiro2.addEventListener("submit", async function(event) {
   event.preventDefault(); // Prevent default form submission that causes redirect
+  const botaoEnviar = formFinanceiro2.querySelector('button[type="submit"]');
+  botaoEnviar.disabled = true;
 
-  // Gather form data
-  const formData = new FormData(formFinanceiro2);
+  try {
+    const formData = new FormData(formFinanceiro2);
+    if (!financeiroPercentualControl.hidden) {
+      const percentualTexto = financeiroPercentualInput.value;
+      const percentual = Number(percentualTexto);
+      if (!percentualTexto || !Number.isFinite(percentual) || percentual < 0 || percentual > 100) {
+        throw new Error("Informe uma porcentagem entre 0 e 100.");
+      }
 
-  // Convert to URLSearchParams for x-www-form-urlencoded POST or send as JSON
-  // API endpoint expects form post, so send as FormData
-  fetch(formFinanceiro2.action, {
-    method: formFinanceiro2.method,
-    body: formData,
-    mode: 'cors'
-  }).then(response => {
-    if (response.ok) {
-      alert("Registrado com sucesso.");
-      formFinanceiro2.reset();
-      boxFinanceiro2.classList.add("hidden");
-      btnAdicionarOcorrencia.setAttribute("aria-expanded", "false");
-    } else {
-      alert("Erro ao enviar formulário. Tente novamente.");
+      const mesReferencia = financeiroMesRef.value;
+      const lucro = await carregarLucroMesFinanceiro(mesReferencia, true);
+      if (lucro <= 0) {
+        throw new Error("Não há lucro positivo nesse mês para calcular a despesa percentual.");
+      }
+
+      const valorCalculado = calcularValorDespesaPercentual(lucro, percentual);
+      formData.set("Valor", valorCalculado.toFixed(2));
+      formData.set("CalculoPercentual", "Sim");
+      formData.set("Percentual", percentual.toFixed(2));
+      formData.set("LucroBase", lucro.toFixed(2));
+      formData.set("MesBase", mesReferencia);
     }
-  }).catch(error => {
-    alert("Erro ao enviar formulário. Tente novamente.");
-    console.error(error);
-  });
+
+    const resposta = await fetch(formFinanceiro2.action, {
+      method: formFinanceiro2.method,
+      body: formData,
+      mode: "cors"
+    });
+    if (!resposta.ok) {
+      throw new Error(`O Financeiro respondeu com HTTP ${resposta.status}.`);
+    }
+
+    alert("Registrado com sucesso.");
+    formFinanceiro2.reset();
+    definirModoPercentualFinanceiro();
+    lucroMesFinanceiroCache.clear();
+    boxFinanceiro2.classList.add("hidden");
+    btnAdicionarOcorrencia.setAttribute("aria-expanded", "false");
+  } catch (error) {
+    console.error("Erro ao registrar ocorrência financeira:", error);
+    alert(`Não foi possível registrar a ocorrência. ${error instanceof Error ? error.message : String(error)}`);
+  } finally {
+    botaoEnviar.disabled = false;
+  }
 });
 
 btnLoadRelatorio.addEventListener("click", () => {
@@ -14263,6 +14585,19 @@ function criarCardCliente(cli) {
         </div>
       </summary>
       <div class="cliente-card-expanded">
+        <section class="cliente-fidelidade" aria-label="Cartão fidelidade">
+          <div class="cliente-fidelidade-heading">
+            <h3 class="cliente-fidelidade-title">
+              Cartão fidelidade
+              <span class="cliente-fidelidade-complete-icon" data-fidelidade-completo-icon hidden
+                aria-label="Cliente possui cartão fidelidade completo" title="Cliente possui cartão fidelidade completo">
+                <i class="fas fa-circle-check" aria-hidden="true"></i>
+              </span>
+            </h3>
+            <span class="cliente-fidelidade-count" data-fidelidade-count>Carregando visitas...</span>
+          </div>
+          <div class="cliente-fidelidade-cycles" data-fidelidade-cycles></div>
+        </section>
         <div class="cliente-info">
           <div class="cliente-info-heading">
             <span class="cliente-details-label">Informações da cliente</span>
@@ -14392,6 +14727,41 @@ function renderizarAtendimentosCliente(cli, card, agenda) {
     }))
     .filter(atendimento => !Number.isNaN(atendimento.dataHora.getTime()))
     .sort((a, b) => a.dataHora - b.dataHora);
+  const visitasConfirmadas = atendimentos.filter(({ item }) =>
+    String(item.Presenca || "").trim().toLowerCase() === "sim"
+  );
+  const fidelidadeCount = card.querySelector("[data-fidelidade-count]");
+  const fidelidadeCycles = card.querySelector("[data-fidelidade-cycles]");
+  const fidelidadeCompletoIcon = card.querySelector("[data-fidelidade-completo-icon]");
+  const cartoesCompletos = Math.floor(visitasConfirmadas.length / 9);
+  const quantidadeCiclos = cartoesCompletos + 1;
+  fidelidadeCount.textContent = `${visitasConfirmadas.length} ${visitasConfirmadas.length === 1 ? "visita confirmada" : "visitas confirmadas"}`;
+  fidelidadeCompletoIcon.hidden = cartoesCompletos === 0;
+  fidelidadeCycles.innerHTML = Array.from({ length: quantidadeCiclos }, (_, ciclo) => {
+    const visitasDoCiclo = visitasConfirmadas.slice(ciclo * 9, ciclo * 9 + 9);
+    const selos = Array.from({ length: 9 }, (_, posicao) => {
+      const indiceVisita = ciclo * 9 + posicao;
+      const visita = visitasDoCiclo[posicao];
+      const temCoracao = Boolean(visita);
+      const dataCompleta = visita
+        ? visita.dataHora.toLocaleDateString("pt-BR", {
+          day: "2-digit", month: "2-digit", year: "numeric"
+        })
+        : "";
+      const dataNoCoracao = visita && temCoracao
+        ? visita.dataHora.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })
+        : "";
+      const numeroVisita = indiceVisita + 1;
+      const descricaoSelo = dataCompleta
+        ? `Visita ${numeroVisita}: ${dataCompleta}`
+        : `Visita ${numeroVisita} ainda não registrada`;
+
+      return `<div class="cliente-fidelidade-slot${visita ? " is-visited" : ""}${temCoracao ? " is-heart" : ""}" aria-label="${descricaoSelo}" title="${descricaoSelo}">
+        <span class="cliente-fidelidade-stamp">${temCoracao ? `<i class="fas fa-heart" aria-hidden="true"></i><time class="cliente-fidelidade-heart-date" datetime="${visita.dataHora.toISOString()}">${dataNoCoracao}</time>` : ""}</span>
+      </div>`;
+    }).join("");
+    return `<div class="cliente-fidelidade-cycle" aria-label="Cartão ${ciclo + 1}">${selos}</div>`;
+  }).join("");
 
   const count = card.querySelector("[data-atendimentos-count]");
   const list = card.querySelector("[data-atendimentos-list]");
@@ -14669,6 +15039,7 @@ document.addEventListener("DOMContentLoaded", function() {
     boxFinanceiro2.classList.toggle("hidden", !aberto);
     btnAdicionarOcorrencia.setAttribute("aria-expanded", String(aberto));
     if (aberto) {
+      setMesRefToCurrent();
       requestAnimationFrame(() => document.getElementById("financeiroDtRegistro").focus());
     }
   });
@@ -19359,6 +19730,7 @@ document.addEventListener("DOMContentLoaded", () => {
     stock_low: "📦",
     planning_return_summary: "📌",
     planning_clock_progress: "⏱️",
+    loyalty_card_completed: "🎉",
   };
   let notifications = [];
 
