@@ -1146,14 +1146,9 @@
   outline-offset: 2px;
 }
 
-.carousel-instagram-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
 .carousel-instagram-action {
+  display: inline-flex;
+  align-items: center;
   min-height: 2.2rem;
   padding: 0.45rem 0.7rem;
   border: 1px solid rgba(244, 191, 174, 0.3);
@@ -1162,6 +1157,14 @@
   color: var(--rose);
   font-size: 0.7rem;
   font-weight: 600;
+  text-decoration: none;
+}
+
+.carousel-instagram-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
 }
 
 .carousel-instagram-action:disabled {
@@ -1177,18 +1180,19 @@
 }
 
 .carousel-instagram-post {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  aspect-ratio: 1;
-  overflow: hidden;
+  min-height: 2.5rem;
+  padding: 0.45rem;
   border-radius: 0.55rem;
   background: #242424;
-}
-
-.carousel-instagram-post img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  color: var(--rose);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
 }
 
 .carousel-settings-status,
@@ -4250,6 +4254,11 @@ button:active:not(:disabled) {
   transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
+#homeCarousel.is-instagram .home-feature-image {
+  object-fit: cover;
+  object-position: center;
+}
+
 .home-feature-image.is-inactive {
   visibility: hidden;
 }
@@ -4270,6 +4279,13 @@ button:active:not(:disabled) {
   background-color: #1e1e1e;
   touch-action: pan-y;
   user-select: none;
+}
+
+.home-carousel.is-instagram {
+  max-width: 31.25rem;
+  max-height: none;
+  height: auto;
+  aspect-ratio: 2 / 3;
 }
 
 .client-podium {
@@ -12313,17 +12329,12 @@ button:active:not(:disabled) {
           <p class="mt-2 text-xs text-gray-400">Os arquivos são convertidos para WebP e enviados com limite de 5 MB por imagem.</p>
         </div>
         <div id="homeCarouselInstagramPanel" class="carousel-instagram-panel" hidden>
-          <p id="homeCarouselInstagramStatus" class="carousel-instagram-status" role="status" aria-live="polite"></p>
+          <p id="homeCarouselInstagramStatus" class="carousel-instagram-status" role="status" aria-live="polite">
+            A Home mostra apenas as imagens públicas, sem a interface do Instagram; não é preciso conectar a conta nem configurar secrets do Meta.
+          </p>
           <div class="carousel-instagram-actions">
-            <button type="button" id="connectHomeCarouselInstagram" class="carousel-instagram-action">
-              Conectar Instagram
-            </button>
-            <button type="button" id="disconnectHomeCarouselInstagram" class="carousel-instagram-action" hidden>
-              Desconectar
-            </button>
-            <button type="button" id="refreshHomeCarouselInstagram" class="carousel-instagram-action">
-              Atualizar publicações
-            </button>
+            <a class="carousel-instagram-action" href="https://www.instagram.com/studiosalopes/"
+              target="_blank" rel="noopener noreferrer">Abrir perfil no Instagram</a>
           </div>
           <div id="homeCarouselInstagramPosts" class="carousel-instagram-grid" aria-label="Publicações recentes do Instagram"></div>
         </div>
@@ -12336,6 +12347,16 @@ button:active:not(:disabled) {
 
       <script>
       (() => {
+        const publicInstagramPosts = [
+          { url: "https://www.instagram.com/p/DhF41l6G14k/", image: "Assets/Carrossel/Instagram/DhF41l6G14k.jpg", alt: "Extensão de cílios efeito Sirena", date: "18/12/2026" },
+          { url: "https://www.instagram.com/p/DhB0aJ9m9CA/", image: "Assets/Carrossel/Instagram/DhB0aJ9m9CA.jpg", alt: "Design de sobrancelhas e cuidados com a pele", date: "16/12/2026" },
+          { url: "https://www.instagram.com/reel/DhBqwTTB5LM/", image: "Assets/Carrossel/Instagram/DhBqwTTB5LM.jpg", alt: "Lembrancinhas preparadas para clientes do Studio", date: "16/12/2026" },
+          { url: "https://www.instagram.com/p/Dg40Sppm26e/", image: "Assets/Carrossel/Instagram/Dg40Sppm26e.jpg", alt: "Extensão de cílios efeito Fox", date: "13/12/2026" },
+          { url: "https://www.instagram.com/p/Dgx2lFuk3bS/", image: "Assets/Carrossel/Instagram/Dgx2lFuk3bS.jpg", alt: "Orientações sobre manutenção de extensão de cílios", date: "10/12/2026" },
+          { url: "https://www.instagram.com/reel/DgablQqhneq/", image: "Assets/Carrossel/Instagram/DgablQqhneq.jpg", alt: "Produtos para preparação de extensão de cílios", date: "01/12/2026" }
+        ];
+        window.studioInstagramCarouselPosts = publicInstagramPosts;
+
         const bucket = "studio-home-carousel";
         const configTable = "studio_carousel_configuracoes";
         const modeInputs = [...document.querySelectorAll('input[name="homeCarouselMode"]')];
@@ -12344,9 +12365,6 @@ button:active:not(:disabled) {
         const settingsStatus = document.getElementById("homeCarouselSettingsStatus");
         const instagramStatus = document.getElementById("homeCarouselInstagramStatus");
         const instagramPosts = document.getElementById("homeCarouselInstagramPosts");
-        const connectButton = document.getElementById("connectHomeCarouselInstagram");
-        const disconnectButton = document.getElementById("disconnectHomeCarouselInstagram");
-        const refreshButton = document.getElementById("refreshHomeCarouselInstagram");
         const saveButton = document.getElementById("saveHomeCarouselSettings");
         let currentMode = "imagens";
 
@@ -12470,8 +12488,7 @@ button:active:not(:disabled) {
             if (error) throw error;
             notifyCarouselHome();
             if (modeToSave === "instagram") {
-              await loadInstagramConnectionStatus();
-              await loadInstagramPosts();
+              loadInstagramPosts();
             }
           } catch (error) {
             console.error("Não foi possível salvar o modo do carrossel:", error);
@@ -12489,145 +12506,22 @@ button:active:not(:disabled) {
           for (const [index, post] of posts.entries()) {
             const link = document.createElement("a");
             link.className = "carousel-instagram-post";
-            link.href = post.permalink;
+            link.href = post.url;
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             link.setAttribute("aria-label", `Abrir publicação ${index + 1} do Instagram`);
-            const image = document.createElement("img");
-            image.src = post.imageUrl;
-            image.alt = post.caption ? post.caption.slice(0, 160) : `Publicação ${index + 1} do Instagram`;
-            image.loading = "lazy";
-            link.append(image);
+            link.textContent = `Publicação ${index + 1} · ${post.date}`;
             instagramPosts.append(link);
           }
         }
 
-        async function loadInstagramPosts() {
-          instagramStatus.textContent = "Carregando publicações...";
-          refreshButton.disabled = true;
-          try {
-            const { data, error } = await supabaseClient.functions.invoke("instagram-carousel", {
-              body: {}
-            });
-            if (error) throw await mensagemErroEdgeFunction(error, "Não foi possível carregar o Instagram.");
-            if (!Array.isArray(data?.posts)) throw new Error("A resposta do Instagram não contém publicações válidas.");
-            renderInstagramPosts(data.posts);
-            instagramStatus.textContent = data.posts.length
-              ? `@${data.username}: ${data.posts.length} publicação(ões) carregadas.`
-              : "Nenhuma publicação recente encontrada.";
-            window.studioInstagramCarouselPosts = data.posts;
-          } catch (error) {
-            console.error("Não foi possível carregar as publicações do Instagram:", error);
-            instagramPosts.replaceChildren();
-            instagramStatus.textContent = error instanceof Error
-              ? error.message
-              : "Não foi possível carregar as publicações do Instagram.";
-          } finally {
-            refreshButton.disabled = false;
+        function loadInstagramPosts() {
+          const posts = window.studioInstagramCarouselPosts;
+          if (!Array.isArray(posts) || posts.length !== 6) {
+            throw new Error("A lista de publicações públicas do Instagram está incompleta.");
           }
-        }
-
-        async function loadInstagramConnectionStatus() {
-          try {
-            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-            if (sessionError) throw sessionError;
-            if (!sessionData.session) {
-              instagramStatus.textContent = "Entre com a conta do Studio para conectar o Instagram.";
-              connectButton.textContent = "Entrar e conectar Instagram";
-              connectButton.disabled = false;
-              disconnectButton.hidden = true;
-              return;
-            }
-            const { data, error } = await supabaseClient.functions.invoke("instagram-carousel-manage", {
-              body: { action: "status" }
-            });
-            if (error) throw await mensagemErroEdgeFunction(error, "Não foi possível verificar a conexão Instagram.");
-            if (!data?.configurationReady) {
-              instagramStatus.textContent = "Configure INSTAGRAM_APP_ID e INSTAGRAM_APP_SECRET nos secrets do Supabase.";
-              connectButton.textContent = "Aguardando configuração Meta";
-              connectButton.disabled = true;
-              disconnectButton.hidden = !data?.connectedByYou;
-              return;
-            }
-            connectButton.disabled = false;
-            if (data?.connected) {
-              if (data.connectedByYou) {
-                instagramStatus.textContent = `Conectado a @${data.username}.`;
-                connectButton.textContent = "Reconectar Instagram";
-                disconnectButton.hidden = false;
-              } else {
-                instagramStatus.textContent = `Conectado a @${data.username} por outra conta do Studio.`;
-                connectButton.textContent = "Conectado por outra conta";
-                connectButton.disabled = true;
-                disconnectButton.hidden = true;
-              }
-            } else {
-              instagramStatus.textContent = "Instagram ainda não conectado.";
-              connectButton.textContent = "Conectar Instagram";
-              disconnectButton.hidden = true;
-            }
-          } catch (error) {
-            console.error("Não foi possível verificar a conexão Instagram:", error);
-            instagramStatus.textContent = error instanceof Error
-              ? error.message
-              : "Não foi possível verificar a conexão Instagram.";
-          }
-        }
-
-        async function connectInstagram() {
-          connectButton.disabled = true;
-          instagramStatus.textContent = "Preparando conexão segura com o Instagram...";
-          try {
-            const { data: sessionData, error: sessionError } = await supabaseClient.auth.getSession();
-            if (sessionError) throw sessionError;
-            if (!sessionData.session) {
-              const { error } = await supabaseClient.auth.signInWithOAuth({
-                provider: "google",
-                options: {
-                  redirectTo: APP_AUTH_REDIRECT_URL,
-                  queryParams: { prompt: "select_account" }
-                }
-              });
-              if (error) throw error;
-              return;
-            }
-            const { data, error } = await supabaseClient.functions.invoke("instagram-carousel-auth-start", {
-              body: {}
-            });
-            if (error) throw await mensagemErroEdgeFunction(error, "Não foi possível iniciar a conexão Instagram.");
-            if (!data?.authorizationUrl) throw new Error("O servidor não retornou o endereço de autorização.");
-            window.location.assign(data.authorizationUrl);
-          } catch (error) {
-            console.error("Não foi possível iniciar a conexão Instagram:", error);
-            instagramStatus.textContent = error instanceof Error
-              ? error.message
-              : "Não foi possível iniciar a conexão Instagram.";
-            connectButton.disabled = false;
-          }
-        }
-
-        async function disconnectInstagram() {
-          disconnectButton.disabled = true;
-          instagramStatus.textContent = "Removendo conexão...";
-          try {
-            const { error } = await supabaseClient.functions.invoke("instagram-carousel-manage", {
-              body: { action: "disconnect" }
-            });
-            if (error) throw await mensagemErroEdgeFunction(error, "Não foi possível desconectar o Instagram.");
-            instagramPosts.replaceChildren();
-            window.studioInstagramCarouselPosts = [];
-            instagramStatus.textContent = "Instagram desconectado.";
-            connectButton.textContent = "Conectar Instagram";
-            disconnectButton.hidden = true;
-            notifyCarouselHome();
-          } catch (error) {
-            console.error("Não foi possível desconectar o Instagram:", error);
-            instagramStatus.textContent = error instanceof Error
-              ? error.message
-              : "Não foi possível desconectar o Instagram.";
-          } finally {
-            disconnectButton.disabled = false;
-          }
+          renderInstagramPosts(posts);
+          instagramStatus.textContent = "A Home exibe somente as imagens das seis publicações; para atualizar a lista, troque as imagens e os links no código.";
         }
 
         modeInputs.forEach(input => input.addEventListener("change", () => {
@@ -12635,32 +12529,13 @@ button:active:not(:disabled) {
           renderMode(input.value);
           settingsStatus.textContent = "";
           if (currentMode === "instagram") {
-            void loadInstagramConnectionStatus();
-            void loadInstagramPosts();
+            loadInstagramPosts();
           }
         }));
         saveButton.addEventListener("click", () => { void saveMode(); });
         document.querySelectorAll('input[data-carousel-image]').forEach(input => {
           input.addEventListener("change", () => { void uploadImage(input); });
         });
-        connectButton.addEventListener("click", () => { void connectInstagram(); });
-        disconnectButton.addEventListener("click", () => { void disconnectInstagram(); });
-        refreshButton.addEventListener("click", () => { void loadInstagramPosts(); });
-        supabaseClient.auth.onAuthStateChange(() => {
-          window.setTimeout(() => { void loadInstagramConnectionStatus(); }, 0);
-        });
-
-        const callbackResult = new URLSearchParams(window.location.search).get("instagramCarousel");
-        if (callbackResult) {
-          instagramStatus.textContent = callbackResult === "connected"
-            ? "Instagram conectado. Carregando publicações..."
-            : callbackResult === "denied"
-              ? "A autorização do Instagram foi cancelada."
-              : "Não foi possível concluir a conexão. Verifique as credenciais do app Meta no Supabase.";
-          const callbackUrl = new URL(window.location.href);
-          callbackUrl.searchParams.delete("instagramCarousel");
-          window.history.replaceState({}, "", callbackUrl);
-        }
 
         async function initialize() {
           try {
@@ -12687,10 +12562,7 @@ button:active:not(:disabled) {
               ? `Não foi possível carregar as imagens: ${error.message}`
               : "Não foi possível carregar as imagens do carrossel.";
           }
-          await loadInstagramConnectionStatus();
-          if (currentMode === "instagram" || callbackResult === "connected") {
-            await loadInstagramPosts();
-          }
+          loadInstagramPosts();
         }
 
         void initialize();
@@ -18153,23 +18025,29 @@ async function configurarCarrosselHome() {
     const modoSalvo = config?.modo === "instagram" ? "instagram" : "imagens";
 
     if (modoSalvo === "instagram") {
-      const { data, error } = await supabaseClient.functions.invoke("instagram-carousel", { body: {} });
-      if (error) throw await mensagemErroEdgeFunction(error, "Não foi possível carregar as publicações do Instagram.");
-      if (!Array.isArray(data?.posts)) throw new Error("A resposta do Instagram não contém publicações válidas.");
-      const publicacoes = data.posts.filter(post =>
-        typeof post?.imageUrl === "string" &&
-        typeof post?.permalink === "string" &&
-        post.imageUrl.startsWith("https://") &&
-        post.permalink.startsWith("https://www.instagram.com/")
-      );
-      if (!publicacoes.length) throw new Error("O perfil não possui publicações recentes com imagens disponíveis.");
+      const publicacoes = window.studioInstagramCarouselPosts;
+      if (!Array.isArray(publicacoes) || publicacoes.length !== 6) {
+        throw new Error("A lista de publicações públicas do Instagram está incompleta.");
+      }
       return {
         modo: "instagram",
-        slides: publicacoes.map((post, index) => ({
-          src: post.imageUrl,
-          alt: post.caption ? post.caption.slice(0, 160) : `Publicação ${index + 1} do Instagram`,
-          shareable: false
-        }))
+        slides: publicacoes.map(post => {
+          const url = new URL(post.url);
+          if (
+            url.origin !== "https://www.instagram.com" ||
+            !/^\/(?:p|reel)\/[A-Za-z0-9_-]+\/$/.test(url.pathname)
+          ) {
+            throw new Error("A lista contém uma URL de publicação do Instagram inválida.");
+          }
+          if (!/^Assets\/Carrossel\/Instagram\/[A-Za-z0-9_-]+\.jpg$/.test(post.image)) {
+            throw new Error("A lista contém uma imagem local do Instagram inválida.");
+          }
+          return {
+            src: post.image,
+            alt: post.alt,
+            shareable: false
+          };
+        })
       };
     }
 
@@ -18433,10 +18311,15 @@ async function configurarCarrosselHome() {
     imagemAtual = primeiraImagem;
     proximaImagem = segundaImagem;
     indiceAtual = 0;
-    carrossel.setAttribute("aria-label", modo === "instagram"
-      ? "Carrossel das publicações do Instagram do Studio Sa Lopes"
-      : "Carrossel de imagens do Studio Sa Lopes");
-    botaoCompartilhar?.classList.toggle("hidden", modo !== "imagens");
+    const modoInstagram = modo === "instagram";
+    carrossel.classList.toggle("is-instagram", modoInstagram);
+    carrossel.setAttribute(
+      "aria-label",
+      modoInstagram
+        ? "Carrossel de imagens das publicações do Instagram do Studio Sa Lopes"
+        : "Carrossel de imagens do Studio Sa Lopes"
+    );
+    botaoCompartilhar?.classList.toggle("hidden", modoInstagram);
     definirImagem(imagemAtual, slides[0], 0, undefined, () => {
       slidesComFalha.add(0);
       if (slidesComFalha.size < slides.length) mostrarImagem(1, 1);
