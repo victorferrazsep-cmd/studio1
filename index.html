@@ -1039,47 +1039,6 @@
   outline-offset: 1px;
 }
 
-.carousel-settings-mode {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.carousel-settings-mode label {
-  position: relative;
-  cursor: pointer;
-}
-
-.carousel-settings-mode input {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.carousel-settings-mode span {
-  display: block;
-  min-width: 6.5rem;
-  padding: 0.5rem 0.85rem;
-  border: 1px solid #454545;
-  border-radius: 999px;
-  color: #d4cecc;
-  font-size: 0.75rem;
-  text-align: center;
-}
-
-.carousel-settings-mode input:checked + span {
-  border-color: rgba(244, 191, 174, 0.65);
-  background: rgba(244, 191, 174, 0.15);
-  color: var(--rose);
-}
-
-.carousel-settings-mode input:focus-visible + span {
-  outline: 2px solid var(--rose);
-  outline-offset: 2px;
-}
-
 .carousel-image-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1108,9 +1067,7 @@
   object-fit: cover;
 }
 
-.carousel-image-slot img[hidden],
-.carousel-instagram-panel[hidden],
-.carousel-images-panel[hidden] {
+.carousel-image-slot img[hidden] {
   display: none !important;
 }
 
@@ -1146,57 +1103,7 @@
   outline-offset: 2px;
 }
 
-.carousel-instagram-action {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.2rem;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid rgba(244, 191, 174, 0.3);
-  border-radius: 0.45rem;
-  background: rgba(244, 191, 174, 0.1);
-  color: var(--rose);
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.carousel-instagram-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
-}
-
-.carousel-instagram-action:disabled {
-  cursor: not-allowed;
-  opacity: 0.55;
-}
-
-.carousel-instagram-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.85rem;
-}
-
-.carousel-instagram-post {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 2.5rem;
-  padding: 0.45rem;
-  border-radius: 0.55rem;
-  background: #242424;
-  color: var(--rose);
-  font-size: 0.65rem;
-  font-weight: 600;
-  text-align: center;
-  text-decoration: none;
-}
-
-.carousel-settings-status,
-.carousel-instagram-status {
+.carousel-settings-status {
   min-height: 1.25em;
   margin-top: 0.65rem;
   color: #c9c0be;
@@ -1215,9 +1122,6 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .carousel-instagram-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
 }
 
 .anamnese-question-card-footer {
@@ -4254,11 +4158,6 @@ button:active:not(:disabled) {
   transition: transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-#homeCarousel.is-instagram .home-feature-image {
-  object-fit: cover;
-  object-position: center;
-}
-
 .home-feature-image.is-inactive {
   visibility: hidden;
 }
@@ -4279,13 +4178,6 @@ button:active:not(:disabled) {
   background-color: #1e1e1e;
   touch-action: pan-y;
   user-select: none;
-}
-
-.home-carousel.is-instagram {
-  max-width: 31.25rem;
-  max-height: none;
-  height: auto;
-  aspect-ratio: 2 / 3;
 }
 
 .client-podium {
@@ -12269,7 +12161,7 @@ button:active:not(:disabled) {
         <div class="catalogo-agendamento-heading">
           <div class="catalogo-agendamento-heading-copy">
             <h3 id="anamneseQuestionsTitle">Anamnese</h3>
-            <p>Adicione perguntas pelo grupo desejado. Para trocar o grupo, exclua e crie novamente; clique em Salvar para aplicar.</p>
+            <p>Adicione perguntas pelo grupo desejado.</p>
           </div>
           <button type="button" id="addAnamneseQuestion" class="catalogo-agendamento-form-toggle"
             aria-haspopup="dialog" aria-expanded="false" aria-controls="anamneseQuestionModal">
@@ -12290,20 +12182,10 @@ button:active:not(:disabled) {
         <div class="catalogo-agendamento-heading">
           <div class="catalogo-agendamento-heading-copy">
             <h3 id="homeCarouselSettingsTitle">Carrossel</h3>
-            <p>Escolha as imagens do Studio ou mostre as publicações recentes do Instagram na Home.</p>
+            <p>Envie as imagens que aparecerão no carrossel da Home.</p>
           </div>
         </div>
-        <div class="carousel-settings-mode" role="radiogroup" aria-label="Origem do carrossel">
-          <label>
-            <input type="radio" name="homeCarouselMode" value="imagens" checked>
-            <span>Imagens</span>
-          </label>
-          <label>
-            <input type="radio" name="homeCarouselMode" value="instagram">
-            <span>Instagram</span>
-          </label>
-        </div>
-        <div id="homeCarouselImagesPanel" class="carousel-images-panel">
+        <div>
           <div class="carousel-image-grid" aria-label="Imagens do carrossel">
             <label class="carousel-image-slot" for="homeCarouselUpload1">
               <img id="homeCarouselPreview1" alt="Prévia da Imagem 1" hidden>
@@ -12326,59 +12208,17 @@ button:active:not(:disabled) {
               <input id="homeCarouselUpload4" type="file" accept="image/png,image/jpeg,image/webp" data-carousel-image="4">
             </label>
           </div>
-          <p class="mt-2 text-xs text-gray-400">Os arquivos são convertidos para WebP e enviados com limite de 5 MB por imagem.</p>
-        </div>
-        <div id="homeCarouselInstagramPanel" class="carousel-instagram-panel" hidden>
-          <p id="homeCarouselInstagramStatus" class="carousel-instagram-status" role="status" aria-live="polite">
-            A Home mostra apenas as imagens públicas, sem a interface do Instagram; não é preciso conectar a conta nem configurar secrets do Meta.
-          </p>
-          <div class="carousel-instagram-actions">
-            <a class="carousel-instagram-action" href="https://www.instagram.com/studiosalopes/"
-              target="_blank" rel="noopener noreferrer">Abrir perfil no Instagram</a>
-          </div>
-          <div id="homeCarouselInstagramPosts" class="carousel-instagram-grid" aria-label="Publicações recentes do Instagram"></div>
         </div>
         <p id="homeCarouselSettingsStatus" class="carousel-settings-status" role="status" aria-live="polite"></p>
-        <div class="anamnese-question-card-footer">
-          <button type="button" id="saveHomeCarouselSettings"
-            class="anamnese-question-card-action is-primary">Salvar</button>
-        </div>
       </section>
 
       <script>
       (() => {
-        const publicInstagramPosts = [
-          { url: "https://www.instagram.com/p/DhF41l6G14k/", image: "Assets/Carrossel/Instagram/DhF41l6G14k.jpg", alt: "Extensão de cílios efeito Sirena", date: "18/12/2026" },
-          { url: "https://www.instagram.com/p/DhB0aJ9m9CA/", image: "Assets/Carrossel/Instagram/DhB0aJ9m9CA.jpg", alt: "Design de sobrancelhas e cuidados com a pele", date: "16/12/2026" },
-          { url: "https://www.instagram.com/reel/DhBqwTTB5LM/", image: "Assets/Carrossel/Instagram/DhBqwTTB5LM.jpg", alt: "Lembrancinhas preparadas para clientes do Studio", date: "16/12/2026" },
-          { url: "https://www.instagram.com/p/Dg40Sppm26e/", image: "Assets/Carrossel/Instagram/Dg40Sppm26e.jpg", alt: "Extensão de cílios efeito Fox", date: "13/12/2026" },
-          { url: "https://www.instagram.com/p/Dgx2lFuk3bS/", image: "Assets/Carrossel/Instagram/Dgx2lFuk3bS.jpg", alt: "Orientações sobre manutenção de extensão de cílios", date: "10/12/2026" },
-          { url: "https://www.instagram.com/reel/DgablQqhneq/", image: "Assets/Carrossel/Instagram/DgablQqhneq.jpg", alt: "Produtos para preparação de extensão de cílios", date: "01/12/2026" }
-        ];
-        window.studioInstagramCarouselPosts = publicInstagramPosts;
-
         const bucket = "studio-home-carousel";
-        const configTable = "studio_carousel_configuracoes";
-        const modeInputs = [...document.querySelectorAll('input[name="homeCarouselMode"]')];
-        const imagesPanel = document.getElementById("homeCarouselImagesPanel");
-        const instagramPanel = document.getElementById("homeCarouselInstagramPanel");
         const settingsStatus = document.getElementById("homeCarouselSettingsStatus");
-        const instagramStatus = document.getElementById("homeCarouselInstagramStatus");
-        const instagramPosts = document.getElementById("homeCarouselInstagramPosts");
-        const saveButton = document.getElementById("saveHomeCarouselSettings");
-        let currentMode = "imagens";
-
-        function renderMode(mode) {
-          currentMode = mode;
-          modeInputs.forEach(input => { input.checked = input.value === mode; });
-          imagesPanel.hidden = mode !== "imagens";
-          instagramPanel.hidden = mode !== "instagram";
-        }
 
         function notifyCarouselHome() {
-          document.dispatchEvent(new CustomEvent("studio-carousel-settings-updated", {
-            detail: { mode: currentMode }
-          }));
+          document.dispatchEvent(new CustomEvent("studio-carousel-settings-updated"));
         }
 
         async function loadImagePreviews() {
@@ -12471,89 +12311,11 @@ button:active:not(:disabled) {
           }
         }
 
-        async function saveMode() {
-          if (!["imagens", "instagram"].includes(currentMode)) return;
-          const modeToSave = currentMode;
-          modeInputs.forEach(input => { input.disabled = true; });
-          saveButton.disabled = true;
-          settingsStatus.textContent = "";
-          try {
-            const { error } = await supabaseClient
-              .from(configTable)
-              .upsert({
-                id: "principal",
-                modo: modeToSave,
-                updated_at: new Date().toISOString()
-              }, { onConflict: "id" });
-            if (error) throw error;
-            notifyCarouselHome();
-            if (modeToSave === "instagram") {
-              loadInstagramPosts();
-            }
-          } catch (error) {
-            console.error("Não foi possível salvar o modo do carrossel:", error);
-            settingsStatus.textContent = error instanceof Error
-              ? `Não foi possível salvar o modo do carrossel: ${error.message}`
-              : "Não foi possível salvar o modo do carrossel.";
-          } finally {
-            modeInputs.forEach(input => { input.disabled = false; });
-            saveButton.disabled = false;
-          }
-        }
-
-        function renderInstagramPosts(posts) {
-          instagramPosts.replaceChildren();
-          for (const [index, post] of posts.entries()) {
-            const link = document.createElement("a");
-            link.className = "carousel-instagram-post";
-            link.href = post.url;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.setAttribute("aria-label", `Abrir publicação ${index + 1} do Instagram`);
-            link.textContent = `Publicação ${index + 1} · ${post.date}`;
-            instagramPosts.append(link);
-          }
-        }
-
-        function loadInstagramPosts() {
-          const posts = window.studioInstagramCarouselPosts;
-          if (!Array.isArray(posts) || posts.length !== 6) {
-            throw new Error("A lista de publicações públicas do Instagram está incompleta.");
-          }
-          renderInstagramPosts(posts);
-          instagramStatus.textContent = "A Home exibe somente as imagens das seis publicações; para atualizar a lista, troque as imagens e os links no código.";
-        }
-
-        modeInputs.forEach(input => input.addEventListener("change", () => {
-          if (!input.checked) return;
-          renderMode(input.value);
-          settingsStatus.textContent = "";
-          if (currentMode === "instagram") {
-            loadInstagramPosts();
-          }
-        }));
-        saveButton.addEventListener("click", () => { void saveMode(); });
         document.querySelectorAll('input[data-carousel-image]').forEach(input => {
           input.addEventListener("change", () => { void uploadImage(input); });
         });
 
         async function initialize() {
-          try {
-            const { data, error } = await supabaseClient
-              .from(configTable)
-              .select("modo")
-              .eq("id", "principal")
-              .maybeSingle();
-            if (error) throw error;
-            const mode = data?.modo === "instagram" ? "instagram" : "imagens";
-            renderMode(mode);
-            settingsStatus.textContent = "";
-          } catch (error) {
-            console.error("Não foi possível carregar as configurações do carrossel:", error);
-            settingsStatus.textContent = error instanceof Error
-              ? `Não foi possível sincronizar o modo do carrossel: ${error.message}`
-              : "Não foi possível sincronizar o modo do carrossel.";
-          }
           try {
             await loadImagePreviews();
           } catch (error) {
@@ -12562,7 +12324,6 @@ button:active:not(:disabled) {
               ? `Não foi possível carregar as imagens: ${error.message}`
               : "Não foi possível carregar as imagens do carrossel.";
           }
-          loadInstagramPosts();
         }
 
         void initialize();
@@ -17993,7 +17754,6 @@ async function configurarCarrosselHome() {
     shareable: true
   }));
   let slides = imagensPadrao;
-  let modo = "imagens";
   const botaoCompartilhar = document.getElementById("homeCarouselShare");
   const dialogoCompartilhar = document.getElementById("homeShareDialog");
   const formularioCompartilhar = document.getElementById("homeShareForm");
@@ -18016,59 +17776,21 @@ async function configurarCarrosselHome() {
   }
 
   async function carregarSlides() {
-    const { data: config, error: configError } = await supabaseClient
-      .from("studio_carousel_configuracoes")
-      .select("modo")
-      .eq("id", "principal")
-      .maybeSingle();
-    if (configError) throw configError;
-    const modoSalvo = config?.modo === "instagram" ? "instagram" : "imagens";
-
-    if (modoSalvo === "instagram") {
-      const publicacoes = window.studioInstagramCarouselPosts;
-      if (!Array.isArray(publicacoes) || publicacoes.length !== 6) {
-        throw new Error("A lista de publicações públicas do Instagram está incompleta.");
-      }
-      return {
-        modo: "instagram",
-        slides: publicacoes.map(post => {
-          const url = new URL(post.url);
-          if (
-            url.origin !== "https://www.instagram.com" ||
-            !/^\/(?:p|reel)\/[A-Za-z0-9_-]+\/$/.test(url.pathname)
-          ) {
-            throw new Error("A lista contém uma URL de publicação do Instagram inválida.");
-          }
-          if (!/^Assets\/Carrossel\/Instagram\/[A-Za-z0-9_-]+\.jpg$/.test(post.image)) {
-            throw new Error("A lista contém uma imagem local do Instagram inválida.");
-          }
-          return {
-            src: post.image,
-            alt: post.alt,
-            shareable: false
-          };
-        })
-      };
-    }
-
     const storage = supabaseClient.storage.from(bucket);
     const { data: files, error: filesError } = await storage.list("carousel", { limit: 4 });
     if (filesError) throw filesError;
     const nomesSalvos = new Set(files.map(file => file.name));
-    return {
-      modo: "imagens",
-      slides: imagensPadrao.map((slide, index) => {
-        const nome = `${index + 1}.webp`;
-        const arquivoSalvo = files.find(file => file.name === nome);
-        if (!nomesSalvos.has(nome)) return slide;
-        const { data: imageUrl } = storage.getPublicUrl(`carousel/${nome}`);
-        return {
-          ...slide,
-          src: `${imageUrl.publicUrl}?v=${Date.parse(arquivoSalvo?.updated_at) || Date.now()}`,
-          fallback: slide.src
-        };
-      })
-    };
+    return imagensPadrao.map((slide, index) => {
+      const nome = `${index + 1}.webp`;
+      const arquivoSalvo = files.find(file => file.name === nome);
+      if (!nomesSalvos.has(nome)) return slide;
+      const { data: imageUrl } = storage.getPublicUrl(`carousel/${nome}`);
+      return {
+        ...slide,
+        src: `${imageUrl.publicUrl}?v=${Date.parse(arquivoSalvo?.updated_at) || Date.now()}`,
+        fallback: slide.src
+      };
+    });
   }
 
   function limparTransicao() {
@@ -18198,7 +17920,7 @@ async function configurarCarrosselHome() {
       verificadas++;
     }
     if (slidesComFalha.has(proximoIndice)) {
-      mostrarStatus("Nenhuma publicação do Instagram pôde ser carregada.");
+      mostrarStatus("Nenhuma imagem do carrossel pôde ser carregada.");
       return;
     }
     transicionando = true;
@@ -18264,6 +17986,8 @@ async function configurarCarrosselHome() {
         window.setTimeout(() => {
           mostrarImagem(indiceAtual + Math.sign(direcao), direcao);
         }, 0);
+      } else {
+        mostrarStatus("Nenhuma imagem do carrossel pôde ser carregada.");
       }
     });
   }
@@ -18288,18 +18012,18 @@ async function configurarCarrosselHome() {
     inicioArraste = undefined;
     carrossel.classList.remove("is-dragging");
     try {
-      const configuracao = await carregarSlides();
+      const slidesCarregados = await carregarSlides();
       if (versaoAtual !== versaoCarregamento) return;
-      modo = configuracao.modo;
-      slides = configuracao.slides;
+      slides = slidesCarregados;
       slidesComFalha = new Set();
       mostrarStatus("");
     } catch (error) {
       if (versaoAtual !== versaoCarregamento) return;
       console.error("Não foi possível sincronizar o carrossel da Home:", error);
-      modo = "imagens";
       slides = imagensPadrao;
-      mostrarStatus("");
+      mostrarStatus(error instanceof Error
+        ? `Não foi possível sincronizar as imagens do carrossel: ${error.message} Exibindo as imagens padrão.`
+        : "Não foi possível sincronizar as imagens do carrossel. Exibindo as imagens padrão.");
     }
 
     const primeiraImagem = document.getElementById("homeCarouselImage");
@@ -18311,15 +18035,8 @@ async function configurarCarrosselHome() {
     imagemAtual = primeiraImagem;
     proximaImagem = segundaImagem;
     indiceAtual = 0;
-    const modoInstagram = modo === "instagram";
-    carrossel.classList.toggle("is-instagram", modoInstagram);
-    carrossel.setAttribute(
-      "aria-label",
-      modoInstagram
-        ? "Carrossel de imagens das publicações do Instagram do Studio Sa Lopes"
-        : "Carrossel de imagens do Studio Sa Lopes"
-    );
-    botaoCompartilhar?.classList.toggle("hidden", modoInstagram);
+    carrossel.setAttribute("aria-label", "Carrossel de imagens do Studio Sa Lopes");
+    botaoCompartilhar?.classList.remove("hidden");
     definirImagem(imagemAtual, slides[0], 0, undefined, () => {
       slidesComFalha.add(0);
       if (slidesComFalha.size < slides.length) mostrarImagem(1, 1);
