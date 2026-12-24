@@ -7580,6 +7580,10 @@ button:active:not(:disabled) {
   box-shadow: 0 8px 20px rgba(244, 191, 174, 0.16);
 }
 
+#formAgendamento .agendamento-submit-button.hidden {
+  display: none;
+}
+
 #formAgendamento .agendamento-submit-button:hover,
 #formAnamnese .agendamento-submit-button:hover {
   filter: brightness(1.05);
@@ -12039,6 +12043,9 @@ button:active:not(:disabled) {
           class="bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-md">Fechar</button>
         <button type="button" id="btnExcluirAgendamento"
           class="bg-red-700 hover:bg-red-800 text-white px-4 py-2 rounded-md hidden">Excluir</button>
+        <button type="button" id="btnSalvarAlteracoesBloqueio" class="agendamento-submit-button hidden">
+          Salvar Alterações
+        </button>
         <button type="submit" class="agendamento-submit-button">
           <span id="btnSalvarAgendamentoTexto">Agendar</span>
         </button>
@@ -18210,6 +18217,7 @@ let sessaoAgenda = null;
 let googleCalendarConnected = false;
 let bloqueiosAgenda = new Map();
 let bloqueiosAgendaCarregados = false;
+let bloqueioAgendaPendente = null;
 let canalRealtimeBloqueiosAgenda = null;
 const CHAVE_BLOQUEIOS_AGENDA = "studio-agenda-bloqueios-local";
 const CHAVE_CATALOGO_AGENDAMENTOS = "studio-catalogo-agendamentos";
@@ -18932,15 +18940,17 @@ function configurarSwitchBloqueioAgenda() {
   const campoData = document.getElementById("agendamentoData");
   const switchBloqueio = document.getElementById("agendamentoBloqData");
   const status = document.getElementById("agendamentoBloqueioStatus");
-  const botaoSalvar = document.querySelector("#formAgendamento button[type='submit']");
+  const botaoSalvarBloqueio = document.getElementById("btnSalvarAlteracoesBloqueio");
 
   campoData.addEventListener("change", () => {
+    bloqueioAgendaPendente = null;
+    atualizarBotoesBloqueioAgenda();
     sincronizarSwitchBloqueioAgenda();
     status.textContent = "";
     status.classList.add("hidden");
   });
 
-  switchBloqueio.addEventListener("change", async () => {
+  switchBloqueio.addEventListener("change", () => {
     const data = campoData.value;
     const bloquear = switchBloqueio.checked;
     if (!data || !bloqueiosAgendaCarregados) {
@@ -18949,35 +18959,73 @@ function configurarSwitchBloqueioAgenda() {
     }
 
     const estavaBloqueada = bloqueiosAgenda.has(data);
-    const salvarEstavaDesabilitado = botaoSalvar.disabled;
+    bloqueioAgendaPendente = bloquear === estavaBloqueada ? null : { data, bloquear };
+    atualizarBotoesBloqueioAgenda();
+    status.textContent = bloqueioAgendaPendente
+      ? "Clique em Salvar Alterações para confirmar a alteração da data."
+      : "";
+    status.classList.toggle("hidden", !bloqueioAgendaPendente);
+    status.classList.remove("text-rose-300");
+  });
+
+  botaoSalvarBloqueio.addEventListener("click", async () => {
+    const pendente = bloqueioAgendaPendente;
+    if (!pendente) return;
+    if (campoData.value !== pendente.data) {
+      bloqueioAgendaPendente = null;
+      atualizarBotoesBloqueioAgenda();
+      sincronizarSwitchBloqueioAgenda();
+      status.textContent = "A data mudou. Selecione novamente o bloqueio desejado.";
+      status.classList.remove("hidden");
+      return;
+    }
+
+    const dataEstavaDesabilitada = campoData.disabled;
+    const switchEstavaDesabilitado = switchBloqueio.disabled;
+    botaoSalvarBloqueio.disabled = true;
     campoData.disabled = true;
     switchBloqueio.disabled = true;
-    botaoSalvar.disabled = true;
-    status.textContent = bloquear ? "Salvando bloqueio..." : "Removendo bloqueio...";
+    status.textContent = pendente.bloquear ? "Salvando bloqueio..." : "Removendo bloqueio...";
     status.classList.remove("hidden", "text-rose-300");
     try {
-      if (bloquear) {
-        await salvarBloqueioAgenda(data, "");
-        bloqueiosAgenda.set(data, "");
+      if (pendente.bloquear) {
+        await salvarBloqueioAgenda(pendente.data, "");
+        bloqueiosAgenda.set(pendente.data, "");
       } else {
-        await removerBloqueioAgenda(data);
-        bloqueiosAgenda.delete(data);
+        await removerBloqueioAgenda(pendente.data);
+        bloqueiosAgenda.delete(pendente.data);
       }
-      status.textContent = bloquear
-        ? "Data bloqueada e sincronizada."
-        : "Data desbloqueada e sincronizada.";
+      bloqueioAgendaPendente = null;
+      atualizarBotoesBloqueioAgenda();
+      const statusGeral = document.getElementById("statusBloqueiosAgenda");
+      if (statusGeral) {
+        statusGeral.textContent = pendente.bloquear
+          ? "Data bloqueada e sincronizada."
+          : "Data desbloqueada e sincronizada.";
+        statusGeral.classList.remove("hidden");
+      }
       agendaCalendar?.render();
+      document.getElementById("fecharModalAgendamento").click();
     } catch (error) {
-      switchBloqueio.checked = estavaBloqueada;
-      status.textContent = `Não foi possível sincronizar a alteração: ${error.message}`;
+      const detalhe = error instanceof Error ? error.message : String(error);
+      status.textContent = `Não foi possível sincronizar a alteração: ${detalhe}`;
       status.classList.add("text-rose-300");
       console.error("Erro ao atualizar bloqueio da agenda:", error);
     } finally {
-      campoData.disabled = false;
-      botaoSalvar.disabled = salvarEstavaDesabilitado;
-      sincronizarSwitchBloqueioAgenda();
+      campoData.disabled = dataEstavaDesabilitada;
+      switchBloqueio.disabled = switchEstavaDesabilitado;
+      botaoSalvarBloqueio.disabled = false;
+      if (!bloqueioAgendaPendente) sincronizarSwitchBloqueioAgenda();
     }
   });
+}
+
+function atualizarBotoesBloqueioAgenda() {
+  const botaoAgendar = document.querySelector("#formAgendamento button[type='submit']");
+  const botaoSalvarBloqueio = document.getElementById("btnSalvarAlteracoesBloqueio");
+  const temAlteracaoPendente = Boolean(bloqueioAgendaPendente);
+  botaoAgendar?.classList.toggle("hidden", temAlteracaoPendente);
+  botaoSalvarBloqueio?.classList.toggle("hidden", !temAlteracaoPendente);
 }
 
 configurarSwitchBloqueioAgenda();
@@ -19070,21 +19118,30 @@ async function carregarEventosGoogleCalendar(fetchInfo, successCallback, failure
       maxResults: "2500"
     });
     const data = await requisitarGoogleCalendar(`events?${query}`);
-    const eventos = (data.items || [])
-      .filter(evento => {
-        const idAgendamento = String(evento.extendedProperties?.private?.studioAppointmentId || "");
-        const tituloGoogle = normalizarTituloEvento(evento.summary);
-        const inicioGoogle = Date.parse(evento.start?.dateTime || evento.start?.date || "");
-        const duplicadoPorAssinatura = Number.isFinite(inicioGoogle) &&
-          assinaturasAgendamentosLocais.some(assinatura =>
-            assinatura.titulo === tituloGoogle &&
-            Math.abs(assinatura.inicio - inicioGoogle) < 60_000
-          );
-        return !idsEventosGoogleLocais.has(String(evento.id || "")) &&
-          !googleEventIdsSalvosLocalmente.has(String(evento.id || "")) &&
-          !idsAgendamentosLocais.has(idAgendamento) &&
-          !duplicadoPorAssinatura;
-      })
+    const itensGoogle = data.items || [];
+    const assinaturasConsumidas = new Set();
+    const duplicadoPorId = evento => {
+      const idAgendamento = String(evento.extendedProperties?.private?.studioAppointmentId || "");
+      return idsEventosGoogleLocais.has(String(evento.id || "")) ||
+        googleEventIdsSalvosLocalmente.has(String(evento.id || "")) ||
+        idsAgendamentosLocais.has(idAgendamento);
+    };
+    const consumirAssinaturaLocal = evento => {
+      const inicioGoogle = Date.parse(evento.start?.dateTime || evento.start?.date || "");
+      if (!Number.isFinite(inicioGoogle)) return false;
+      const tituloGoogle = normalizarTituloEvento(evento.summary);
+      const indice = assinaturasAgendamentosLocais.findIndex((assinatura, index) =>
+        !assinaturasConsumidas.has(index) &&
+        assinatura.titulo === tituloGoogle &&
+        Math.abs(assinatura.inicio - inicioGoogle) < 60_000
+      );
+      if (indice === -1) return false;
+      assinaturasConsumidas.add(indice);
+      return true;
+    };
+    itensGoogle.filter(duplicadoPorId).forEach(consumirAssinaturaLocal);
+    const eventos = itensGoogle
+      .filter(evento => !duplicadoPorId(evento) && !consumirAssinaturaLocal(evento))
       .map(evento => ({
         id: `google-${evento.id}`,
         title: evento.summary || "(Sem título)",
@@ -19612,9 +19669,10 @@ async function renderAgendaCalendar() {
   try {
     const res = await fetch(SUPABASE_AGENDA_URL);
     const data = await res.json();
-    eventos = deduplicarAgendamentos(data)
-      .map(e => ({
-        id: `${e.Data}-${e.Hora}-${e.Cliente}`,
+    eventos = data
+      .filter(e => e?.Data && e?.Cliente)
+      .map((e, indice) => ({
+        id: `agenda-${indice}-${e.ID ?? e._db_id ?? ""}`,
         title: `${e.Cliente} - ${tecnicaAgendamento(e)}`,
         start: `${e.Data}T${e.Hora || "00:00"}`,
         color: e.AtendimentoFinalizado === 'Sim' ? '#34a853' : '#7f7f7f',
@@ -19648,6 +19706,7 @@ async function renderAgendaCalendar() {
     height: "auto",
     firstDay: 0,
     dayMaxEvents: false,
+    slotEventOverlap: false,
     fixedWeekCount: false,
     selectable: true,
     headerToolbar: {
@@ -19751,6 +19810,8 @@ async function renderAgendaCalendar() {
         alert("Não foi possível verificar as datas bloqueadas. Atualize a agenda antes de agendar.");
         return;
       }
+      bloqueioAgendaPendente = null;
+      atualizarBotoesBloqueioAgenda();
       eventoEmEdicao = null; // Garante que não estamos em modo de edição
       document.getElementById("formAgendamento").reset();
       atualizarValorPermuta();
@@ -19770,6 +19831,8 @@ async function renderAgendaCalendar() {
 
 // 🔹 Abre o modal para EDITAR agendamento ao clicar num evento
 eventClick: function(info) {
+  bloqueioAgendaPendente = null;
+  atualizarBotoesBloqueioAgenda();
   let props = info.event.extendedProps;
   const somenteGoogle = Boolean(props.googleCalendarEvent);
   if (somenteGoogle) {
