@@ -1633,6 +1633,11 @@
     box-shadow: 0 24px 70px rgba(0, 0, 0, 0.48);
   }
 
+  #agendaAppointmentsDialog {
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
   .site-dialog::backdrop {
     background: rgba(0, 0, 0, 0.72);
     backdrop-filter: blur(8px);
@@ -1662,6 +1667,74 @@
     display: grid;
     gap: 0.35rem;
     margin-top: 0.5rem;
+  }
+
+  .agenda-appointments-summary {
+    margin: 0.75rem 0;
+    color: #d4c8c5;
+    font-size: 0.75rem;
+  }
+
+  .agenda-appointments-list {
+    display: grid;
+    max-height: min(60vh, 32rem);
+    gap: 0.5rem;
+    margin: 0;
+    overflow-y: auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  .agenda-appointment-item {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.7rem;
+    border: 1px solid rgba(244, 191, 174, 0.16);
+    border-radius: 0.65rem;
+    background: rgba(255, 255, 255, 0.035);
+  }
+
+  .agenda-appointment-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .agenda-appointment-client {
+    min-width: 0;
+    color: #fff7f4;
+    font-size: 0.82rem;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  .agenda-appointment-datetime,
+  .agenda-appointment-service {
+    color: #bdb4b1;
+    font-size: 0.7rem;
+  }
+
+  .agenda-appointment-presence {
+    flex: 0 0 auto;
+    padding: 0.2rem 0.4rem;
+    border-radius: 999px;
+    background: rgba(201, 130, 134, 0.16);
+    color: #f4bfae;
+    font-size: 0.62rem;
+    font-weight: 600;
+  }
+
+  .agenda-appointment-presence-yes {
+    background: rgba(52, 168, 83, 0.16);
+    color: #9cd5a9;
+  }
+
+  .agenda-appointments-empty {
+    padding: 1rem 0;
+    color: #aaa6a8;
+    font-size: 0.8rem;
+    text-align: center;
   }
 
   .site-dialog-button {
@@ -3316,6 +3389,20 @@ button:active:not(:disabled) {
   gap: 0.35rem;
   padding: 0.85rem 1rem 1rem;
   text-align: right;
+}
+
+#agendaPage .agenda-procedimentos-card {
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+#agendaPage .agenda-procedimentos-card:hover {
+  transform: translateY(-2px);
+}
+
+#agendaPage .agenda-procedimentos-card:focus-visible {
+  outline: 2px solid var(--rose);
+  outline-offset: 3px;
 }
 
 .home-metric-grid {
@@ -11892,7 +11979,8 @@ button:active:not(:disabled) {
     </div>
   </div>
 
-  <div class="card home-metric-card home-metric-cilios px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
+  <div id="agendaCiliosCard" class="card home-metric-card home-metric-cilios agenda-procedimentos-card px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm"
+    role="button" tabindex="0" aria-haspopup="dialog" aria-controls="agendaAppointmentsDialog" aria-label="Ver agendamentos de Extensão de Cílios">
     <div class="home-metric-icon"><i class="fas fa-eye"></i></div>
     <div class="home-metric-content">
       <div id="agendaCiliosTotal" class="font-semibold" style="color:#F8C6AF">
@@ -11903,7 +11991,8 @@ button:active:not(:disabled) {
     </div>
   </div>
 
-  <div class="card home-metric-card home-metric-sobrancelhas px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm">
+  <div id="agendaSobraCard" class="card home-metric-card home-metric-sobrancelhas agenda-procedimentos-card px-4 py-4 rounded-xl shadow-[0_0_8px_rgba(0,0,0,0.15)] text-center text-sm"
+    role="button" tabindex="0" aria-haspopup="dialog" aria-controls="agendaAppointmentsDialog" aria-label="Ver agendamentos de Sobrancelhas">
     <div class="home-metric-icon"><i class="fas fa-wand-magic-sparkles"></i></div>
     <div class="home-metric-content">
       <div id="agendaSobraTotal" class="font-semibold" style="color:#F8C6AF">
@@ -11922,6 +12011,19 @@ button:active:not(:disabled) {
 </div>
 
 <p id="statusBloqueiosAgenda" class="hidden mb-5 text-sm text-gray-400" role="status" aria-live="polite"></p>
+
+<dialog id="agendaAppointmentsDialog" class="site-dialog" aria-labelledby="agendaAppointmentsTitle" aria-describedby="agendaAppointmentsPeriod">
+  <div class="site-dialog-content">
+    <h2 id="agendaAppointmentsTitle" class="site-dialog-title">Agendamentos</h2>
+    <p id="agendaAppointmentsPeriod" class="site-dialog-message"></p>
+    <p id="agendaAppointmentsSummary" class="agenda-appointments-summary"></p>
+    <ol id="agendaAppointmentsList" class="agenda-appointments-list" aria-live="polite"></ol>
+    <p id="agendaAppointmentsEmpty" class="agenda-appointments-empty" hidden>Nenhum agendamento encontrado neste período.</p>
+    <div class="site-dialog-actions">
+      <button id="agendaAppointmentsClose" type="button" class="site-dialog-button site-dialog-button-cancel">Fechar</button>
+    </div>
+  </div>
+</dialog>
 
 <!-- 🔹 Modal de Agendamento (mesmo layout do boxCliente) -->
 <div id="modalAgendamento"
@@ -18218,6 +18320,7 @@ let googleCalendarConnected = false;
 let bloqueiosAgenda = new Map();
 let bloqueiosAgendaCarregados = false;
 let bloqueioAgendaPendente = null;
+let eventosResumoAgenda = { mesAno: "", cilios: [], sobrancelhas: [] };
 let canalRealtimeBloqueiosAgenda = null;
 const CHAVE_BLOQUEIOS_AGENDA = "studio-agenda-bloqueios-local";
 const CHAVE_CATALOGO_AGENDAMENTOS = "studio-catalogo-agendamentos";
@@ -19190,7 +19293,9 @@ function deduplicarAgendamentos(eventos) {
     const chave = [
       evento.Data,
       String(evento.Hora || "00:00").slice(0, 5),
-      normalizarTituloEvento(`${evento.Cliente} - ${tecnicaAgendamento(evento)}`)
+      normalizarTituloEvento(`${evento.Cliente} - ${tecnicaAgendamento(evento)}`),
+      normalizarTituloEvento(evento.Modalidade),
+      normalizarTituloEvento(evento.Tipo)
     ].join("|");
     const existente = unicos.get(chave);
     if (!existente) {
@@ -19569,6 +19674,11 @@ const totalAgendamentos = eventosDoMes.length;
   const eventosSobra = eventosDoMes.filter(e =>
     (e.Modalidade || '').toLowerCase().includes('sobrancelha')
   );
+  eventosResumoAgenda = {
+    mesAno: mesAnoAtual,
+    cilios: eventosCilios,
+    sobrancelhas: eventosSobra
+  };
   const atendimentosSobra = eventosSobra.filter(temPresenca).length;
 
   const sobraAplicacao = eventosSobra.filter(e =>
@@ -19631,6 +19741,7 @@ if (elSobraTotal) {
 
 } catch (err) {
   console.error("Erro ao atualizar resumos da agenda:", err);
+  eventosResumoAgenda = { mesAno: mesAnoAtual, cilios: [], sobrancelhas: [] };
 
   const fallback = {
     agendaClientesAtivos: "Clientes Ativos -",
@@ -19647,6 +19758,90 @@ if (elSobraTotal) {
     if (el) el.textContent = texto;
   });
 }
+}
+
+function configurarCardsResumoAgenda() {
+  const dialog = document.getElementById("agendaAppointmentsDialog");
+  const lista = document.getElementById("agendaAppointmentsList");
+  const vazio = document.getElementById("agendaAppointmentsEmpty");
+  const titulo = document.getElementById("agendaAppointmentsTitle");
+  const periodo = document.getElementById("agendaAppointmentsPeriod");
+  const resumo = document.getElementById("agendaAppointmentsSummary");
+  if (!dialog || !lista || !vazio || !titulo || !periodo || !resumo) return;
+
+  const abrirResumo = categoria => {
+    const dados = eventosResumoAgenda;
+    const eventos = categoria === "cilios" ? dados.cilios : dados.sobrancelhas;
+    const nomeCategoria = categoria === "cilios" ? "Extensão de Cílios" : "Sobrancelhas";
+    const mesDate = /^\d{4}-\d{2}$/.test(dados.mesAno)
+      ? new Date(`${dados.mesAno}-01T12:00:00`)
+      : null;
+    const nomeMes = mesDate
+      ? new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(mesDate)
+      : "período selecionado";
+    const eventosOrdenados = [...eventos].sort((a, b) =>
+      `${a.Data || ""}T${a.Hora || ""}`.localeCompare(`${b.Data || ""}T${b.Hora || ""}`)
+    );
+    const comPresenca = eventosOrdenados.filter(evento =>
+      String(evento.Presenca || "").trim().toLowerCase() === "sim"
+    ).length;
+
+    titulo.textContent = `Agendamentos — ${nomeCategoria}`;
+    periodo.textContent = `Período: ${nomeMes}`;
+    resumo.textContent = `${eventosOrdenados.length} agendamentos: ${comPresenca} com presença e ${eventosOrdenados.length - comPresenca} sem presença registrada.`;
+    lista.replaceChildren();
+
+    eventosOrdenados.forEach(evento => {
+      const item = document.createElement("li");
+      item.className = "agenda-appointment-item";
+      const cabecalho = document.createElement("div");
+      cabecalho.className = "agenda-appointment-item-header";
+      const cliente = document.createElement("span");
+      cliente.className = "agenda-appointment-client";
+      cliente.textContent = String(evento.Cliente || "Cliente não informado");
+      const presencaRegistrada = String(evento.Presenca || "").trim().toLowerCase() === "sim";
+      const presenca = document.createElement("span");
+      presenca.className = `agenda-appointment-presence${presencaRegistrada ? " agenda-appointment-presence-yes" : ""}`;
+      presenca.textContent = presencaRegistrada ? "Com presença" : "Sem presença";
+      cabecalho.append(cliente, presenca);
+
+      const dataPartes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(evento.Data || ""));
+      const dataFormatada = dataPartes
+        ? `${dataPartes[3]}/${dataPartes[2]}/${dataPartes[1]}`
+        : "Data não informada";
+      const horario = String(evento.Hora || "").slice(0, 5) || "Horário não informado";
+      const dataHora = document.createElement("span");
+      dataHora.className = "agenda-appointment-datetime";
+      dataHora.textContent = `${dataFormatada} às ${horario}`;
+      const servico = document.createElement("span");
+      servico.className = "agenda-appointment-service";
+      servico.textContent = [tecnicaAgendamento(evento), evento.Tipo].filter(Boolean).join(" · ");
+      item.append(cabecalho, dataHora, servico);
+      lista.append(item);
+    });
+
+    vazio.hidden = eventosOrdenados.length > 0;
+    if (!dialog.open) dialog.showModal();
+  };
+
+  const configurarCard = (id, categoria) => {
+    const card = document.getElementById(id);
+    if (!card) return;
+    card.addEventListener("click", () => abrirResumo(categoria));
+    card.addEventListener("keydown", event => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      abrirResumo(categoria);
+    });
+  };
+
+  configurarCard("agendaCiliosCard", "cilios");
+  configurarCard("agendaSobraCard", "sobrancelhas");
+  document.getElementById("agendaAppointmentsClose")
+    ?.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
 }
 
 // 🔹 Renderiza o calendário
@@ -19978,6 +20173,7 @@ function abrirModalAgendamento() {
 
 document.addEventListener("DOMContentLoaded", () => {
   configurarCatalogoAgendamentos();
+  configurarCardsResumoAgenda();
   const formAgendamento = document.getElementById("formAgendamento");
   const modalAgendamento = document.getElementById("modalAgendamento");
   const modalAgendamentoContent = document.getElementById("modalAgendamentoContent");
